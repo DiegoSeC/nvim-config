@@ -4,11 +4,12 @@ return {
   lazy = false,
   ---@type snacks.Config
   opts = {
+    -- Animations and smooth scrolling disabled while chasing lag.
     animate = {
-      -- your animate configuration comes here
-      -- or leave it empty to use the default settings
-      -- refer to the configuration section below
-      enabled = true,
+      enabled = false,
+    },
+    scroll = {
+      enabled = false,
     },
     bigfile = {
       -- your bigfile configuration comes here

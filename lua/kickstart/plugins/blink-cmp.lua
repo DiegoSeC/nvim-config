@@ -56,18 +56,6 @@ return {
           'fallback',
         },
 
-        -- Tab for Copilot suggestions
-        ['<Tab>'] = {
-          function()
-            local ok, suggestion = pcall(require, 'copilot.suggestion')
-            if ok and suggestion.is_visible() then
-              suggestion.accept()
-              return true
-            end
-          end,
-          'fallback',
-        },
-
         -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
         --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
       },
@@ -87,9 +75,6 @@ return {
       sources = {
         default = { 'lsp', 'path', 'snippets', },
         providers = {
-        },
-        per_filetype = {
-          codecompanion = { 'codecompanion' },
         },
       },
 

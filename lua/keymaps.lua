@@ -106,4 +106,3 @@ end, { desc = 'Toggle comment line' })
 vim.keymap.set('x', '<leader>/', "<Esc><Cmd>lua require('Comment.api').toggle.linewise(vim.fn.visualmode())<CR>",
   { desc = 'Toggle comment for selection' })
 
--- Copilot: Tab accepts suggestions
