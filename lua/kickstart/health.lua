@@ -20,7 +20,7 @@ local check_version = function()
 end
 
 local check_external_reqs = function()
-  -- Basic utils, plus tools this config relies on: telescope (rg, fd, make), conform/lint (stylua, node), treesitter (tree-sitter CLI), lazygit
+  -- Basic utils, plus tools this config relies on: snacks picker (rg, fd), conform/lint (stylua, node), treesitter (tree-sitter CLI), lazygit
   for _, exe in ipairs { 'git', 'make', 'unzip', 'rg', 'fd', 'node', 'stylua', 'tree-sitter', 'lazygit' } do
     local is_executable = vim.fn.executable(exe) == 1
     if is_executable then
