@@ -19,8 +19,36 @@ return {
     local store = require 'review.store'
     local utils = require 'review.utils'
 
-    local function comments_group(git_root)
+    -- Each comment remembers the HEAD it was made on; once HEAD moves (a commit), its line numbers no longer apply
+    local function head()
+      local out = vim.fn.systemlist { 'git', '-C', utils.git_root() or '', 'rev-parse', 'HEAD' }
+      return vim.v.shell_error == 0 and out[1] or nil
+    end
+
+    local orig_add = store.add
+    store.add = function(...)
+      local comment = orig_add(...)
+      comment.commit = head()
+      require('review.storage').save(store.comments)
+      return comment
+    end
+
+    -- Comments from an older HEAD are removed. Comments saved before this existed have no HEAD and are kept.
+    local function prune()
+      local current = head()
+      if not current then
+        return
+      end
       store.load()
+      for _, c in ipairs(store.get_all()) do
+        if c.commit and c.commit ~= current then
+          store.delete(c.id)
+        end
+      end
+    end
+
+    local function comments_group(git_root)
+      prune()
       local types = review_config.get().comment_types
       local children = {}
       for _, c in ipairs(store.get_all()) do
@@ -30,6 +58,7 @@ return {
           data = {
             type = 'review_comment',
             review_comment = true,
+            id = c.id,
             abs = (git_root or utils.git_root() or '') .. '/' .. c.file,
             file = c.file,
             line = c.line,
@@ -90,6 +119,10 @@ return {
       return true
     end
 
+    -- A commit made in another tool is noticed when focus returns to Neovim
+    vim.api.nvim_create_autocmd('FocusGained', { callback = prune })
+    prune()
+
     -- Comments added in review are not announced to codediff, so refresh the list when the explorer is entered
     vim.api.nvim_create_autocmd('WinEnter', {
       callback = function()
@@ -100,6 +133,28 @@ return {
         if explorer and explorer.tree then
           tree.rebuild(explorer)
         end
+      end,
+    })
+
+    -- 'd' on a comment row deletes it (same Yes/No prompt as review's <leader>rd); other rows are untouched
+    vim.api.nvim_create_autocmd('FileType', {
+      pattern = 'codediff-explorer',
+      callback = function(ev)
+        vim.keymap.set('n', 'd', function()
+          local explorer = lifecycle.get_panel_view(vim.api.nvim_get_current_tabpage())
+          local node = explorer and explorer.tree and explorer.tree:get_node()
+          local data = node and node.data
+          if not (data and data.review_comment) then
+            return
+          end
+          vim.ui.select({ 'Yes', 'No' }, { prompt = 'Delete this comment?' }, function(choice)
+            if choice ~= 'Yes' then
+              return
+            end
+            store.delete(data.id)
+            tree.rebuild(explorer)
+          end)
+        end, { buffer = ev.buf, silent = true, nowait = true, desc = 'Delete review comment' })
       end,
     })
   end,
