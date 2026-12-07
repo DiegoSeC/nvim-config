@@ -14,7 +14,7 @@ vim.diagnostic.config {
   underline = { severity = { min = vim.diagnostic.severity.WARN } },
 
   -- Can switch between these as you prefer
-  virtual_text = false, -- Disabled in favour of tiny-inline-diagnostic.nvim
+  virtual_text = { current_line = true }, -- Inline message only on the cursor line (cheap; full virtual_text re-renders everywhere)
   virtual_lines = false, -- Text shows up underneath the line, with virtual lines
 
   -- Auto open the float, so you can easily read the errors when jumping with `[d` and `]d`

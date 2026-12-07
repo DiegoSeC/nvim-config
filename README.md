@@ -1,5 +1,13 @@
 # kickstart-modular.nvim
 
+## This configuration
+
+- Neovim `>= 0.12` (uses `vim.lsp.config` and the nvim-treesitter `main` branch).
+- Plugins are declared in `lua/lazy-plugins.lua` (kickstart modules) and `lua/custom/plugins/*.lua` (personal).
+- Tools: `git`, `make`, `unzip`, `rg`, `fd`, `node`, `stylua`, `tree-sitter`, `lazygit`. Check with `:checkhealth kickstart`.
+- Language servers and formatters are listed in `lua/core/languages.lua`. Install or update them with `:MasonToolsInstall` (they are not checked on startup).
+- Lockfile: `lazy-lock.json` is tracked. Update plugins with `:Lazy update`, then commit the lockfile.
+
 ## Introduction
 
 *This is a fork of [nvim-lua/kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) that moves from a single file to a multi file configuration.*

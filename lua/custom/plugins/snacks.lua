@@ -50,9 +50,7 @@ return {
     },
     {
       '<leader>un',
-      function()
-        Snacks.notifier.hide()
-      end,
+      '<cmd>Noice dismiss<cr>',
       desc = 'Dismiss All Notifications',
     },
     {

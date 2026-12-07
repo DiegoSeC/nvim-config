@@ -19,15 +19,23 @@ return {
     local store = require 'review.store'
     local utils = require 'review.utils'
 
-    -- Each comment remembers the HEAD it was made on; once HEAD moves (a commit), its line numbers no longer apply
+    -- Each comment remembers the HEAD it was made on; once HEAD moves (a commit), its line numbers no longer apply.
+    -- HEAD is cached: a git spawn on every tree rebuild stalls the UI. Invalidated when focus returns or lazygit closes.
+    local cached_head, head_stale = nil, true
     local function head()
-      local out = vim.fn.systemlist { 'git', '-C', utils.git_root() or '', 'rev-parse', 'HEAD' }
-      return vim.v.shell_error == 0 and out[1] or nil
+      if head_stale then
+        local out = vim.fn.systemlist { 'git', '-C', utils.git_root() or '', 'rev-parse', 'HEAD' }
+        cached_head = vim.v.shell_error == 0 and out[1] or nil
+        head_stale = false
+      end
+      return cached_head
     end
+    local function invalidate_head() head_stale = true end
 
     local orig_add = store.add
     store.add = function(...)
       local comment = orig_add(...)
+      invalidate_head()
       comment.commit = head()
       require('review.storage').save(store.comments)
       return comment
@@ -120,7 +128,13 @@ return {
     end
 
     -- A commit made in another tool is noticed when focus returns to Neovim
-    vim.api.nvim_create_autocmd('FocusGained', { callback = prune })
+    vim.api.nvim_create_autocmd({ 'FocusGained', 'TermClose' }, {
+      pattern = { '*', '*lazygit*' },
+      callback = function()
+        invalidate_head()
+        prune()
+      end,
+    })
     prune()
 
     -- Comments added in review are not announced to codediff, so refresh the list when the explorer is entered

@@ -15,7 +15,7 @@ return {
   },
   {
     treesitter = { 'javascript', 'typescript', 'tsx', 'html', 'css' },
-    mason = { 'typescript-language-server', 'eslint_d', 'prettier', 'prettierd', 'js-debug-adapter' },
+    mason = { 'typescript-language-server', 'eslint_d', 'prettierd' },
     lsp = { 'ts_ls' },
   },
   {
@@ -23,7 +23,6 @@ return {
     mason = { 'shellcheck', 'shfmt', 'bash-language-server' },
     lsp = { 'bashls' },
   },
-  -- copilot LSP removed: zbirenbaum/copilot.lua handles Copilot via its own mechanism
   {
     mason = { 'tailwindcss-language-server' },
     lsp = { 'tailwindcss' },

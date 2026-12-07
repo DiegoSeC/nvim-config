@@ -162,9 +162,8 @@ return {
         end
       end
 
-      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
-
-      local lspconfig = require 'lspconfig'
+      -- run_on_start = false: no mason check on every launch; run :MasonToolsInstall to (re)install
+      require('mason-tool-installer').setup { ensure_installed = ensure_installed, run_on_start = false }
 
       vim.lsp.config('ts_ls', {
         init_options = {
@@ -173,8 +172,7 @@ return {
           },
         },
         root_dir = function(fname, on_dir)
-          local root = lspconfig.util.root_pattern('package.json', 'tsconfig.json', 'jsconfig.json', 'eslint.config.js', '.git')(fname)
-          on_dir(root)
+          on_dir(vim.fs.root(fname, { 'package.json', 'tsconfig.json', 'jsconfig.json', 'eslint.config.js', '.git' }))
         end,
       })
 

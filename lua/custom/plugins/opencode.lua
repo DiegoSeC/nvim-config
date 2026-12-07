@@ -24,6 +24,16 @@ return {
       },
     },
   },
+  -- Keymaps live in `keys` so the plugin only loads on first use (startup cost)
+  keys = {
+    { "<leader>aia", function() require("opencode").ask("@this: ", { submit = true }) end, mode = { "n", "x" }, desc = "Ask opencode…" },
+    { "<leader>aix", function() require("opencode").select() end, mode = { "n", "x" }, desc = "Execute opencode action…" },
+    { "<leader>ait", function() Snacks.terminal.toggle("opencode --port") end, mode = { "n", "t" }, desc = "Toggle opencode" },
+    { "go", function() return require("opencode").operator("@this ") end, mode = { "n", "x" }, expr = true, desc = "Add range to opencode" },
+    { "goo", function() return require("opencode").operator("@this ") .. "_" end, mode = "n", expr = true, desc = "Add line to opencode" },
+    { "<S-C-u>", function() require("opencode").command("session.half.page.up") end, mode = "n", desc = "Scroll opencode up" },
+    { "<S-C-d>", function() require("opencode").command("session.half.page.down") end, mode = "n", desc = "Scroll opencode down" },
+  },
   config = function()
     ---@type opencode.Opts
     vim.g.opencode_opts = {
@@ -31,16 +41,5 @@ return {
     }
 
     vim.o.autoread = true -- Required for `opts.events.reload`
-
-    -- Recommended/example keymaps
-    vim.keymap.set({ "n", "x" }, "<leader>aia", function() require("opencode").ask("@this: ", { submit = true }) end, { desc = "Ask opencode…" })
-    vim.keymap.set({ "n", "x" }, "<leader>aix", function() require("opencode").select() end,                          { desc = "Execute opencode action…" })
-    vim.keymap.set({ "n", "t" }, "<leader>ait", function() Snacks.terminal.toggle("opencode --port") end, { desc = "Toggle opencode" })
-
-    vim.keymap.set({ "n", "x" }, "go",  function() return require("opencode").operator("@this ") end,        { desc = "Add range to opencode", expr = true })
-    vim.keymap.set("n",          "goo", function() return require("opencode").operator("@this ") .. "_" end, { desc = "Add line to opencode", expr = true })
-
-    vim.keymap.set("n", "<S-C-u>", function() require("opencode").command("session.half.page.up") end,   { desc = "Scroll opencode up" })
-    vim.keymap.set("n", "<S-C-d>", function() require("opencode").command("session.half.page.down") end, { desc = "Scroll opencode down" })
   end,
 }
