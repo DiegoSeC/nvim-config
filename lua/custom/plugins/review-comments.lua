@@ -41,17 +41,24 @@ return {
       return comment
     end
 
-    -- Comments from an older HEAD are removed. Comments saved before this existed have no HEAD and are kept.
+    -- Comments from an older HEAD are removed. Untagged comments (made before this existed, or while the repo had no commits) adopt the current HEAD, so the next commit removes them.
     local function prune()
       local current = head()
       if not current then
         return
       end
       store.load()
+      local adopted = false
       for _, c in ipairs(store.get_all()) do
-        if c.commit and c.commit ~= current then
+        if not c.commit then
+          c.commit = current
+          adopted = true
+        elseif c.commit ~= current then
           store.delete(c.id)
         end
+      end
+      if adopted then
+        require('review.storage').save(store.comments)
       end
     end
 
@@ -143,6 +150,7 @@ return {
         if vim.bo.filetype ~= 'codediff-explorer' then
           return
         end
+        invalidate_head() -- a commit made in a terminal split does not fire FocusGained
         local explorer = lifecycle.get_panel_view(vim.api.nvim_get_current_tabpage())
         if explorer and explorer.tree then
           tree.rebuild(explorer)
