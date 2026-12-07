@@ -3,6 +3,27 @@
 --   <leader>rc  review commits        <leader>rb  review branch
 --   <leader>rn  note here (n/v)       <leader>re  edit comment
 --   <leader>rd  delete comment        <leader>rx  export
+--   <leader>rp  push comments into the Claude terminal (pasted, not submitted)
+
+-- Paste the review into the snacks 'claude' terminal instead of the clipboard
+local function push_to_claude()
+  if require('review.store').count() == 0 then
+    return vim.notify('No review comments to send', vim.log.levels.WARN)
+  end
+  local term, created = Snacks.terminal.get 'claude'
+  term:show():focus()
+  local markdown = require('review.export').generate_markdown()
+  -- shortcut: fixed 1.5s wait for a fresh Claude to boot, a slow start loses the paste, upgrade to waiting on its first output
+  local send = function()
+    vim.api.nvim_chan_send(vim.b[term.buf].terminal_job_id, '\27[200~' .. markdown .. '\27[201~')
+  end
+  if created then
+    vim.defer_fn(send, 1500)
+  else
+    send()
+  end
+end
+
 return {
   'georgeguimaraes/review.nvim',
   version = '*',
@@ -16,6 +37,7 @@ return {
     { '<leader>re', '<cmd>Review edit<cr>', desc = 'Review: edit comment' },
     { '<leader>rd', '<cmd>Review delete<cr>', desc = 'Review: delete comment' },
     { '<leader>rx', '<cmd>Review export<cr>', desc = 'Review: export' },
+    { '<leader>rp', push_to_claude, desc = 'Review: push to Claude' },
   },
   opts = {},
 }
