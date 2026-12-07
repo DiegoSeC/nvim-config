@@ -106,3 +106,6 @@ end, { desc = 'Toggle comment line' })
 vim.keymap.set('x', '<leader>/', "<Esc><Cmd>lua require('Comment.api').toggle.linewise(vim.fn.visualmode())<CR>",
   { desc = 'Toggle comment for selection' })
 
+-- Claude Code (terminal via snacks.nvim, same pattern as opencode)
+vim.keymap.set({ 'n', 't' }, '<leader>ac', function() Snacks.terminal.toggle 'claude' end, { desc = 'Toggle Claude' })
+
